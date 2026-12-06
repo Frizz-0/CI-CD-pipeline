@@ -1,0 +1,50 @@
+{
+  "raw_shape": [
+    50000,
+    66
+  ],
+  "duplicates_removed": 41675,
+  "clean_total_rows": 8325,
+  "train_rows": 6660,
+  "test_rows": 1665,
+  "final_feature_count": 26,
+  "class_balance": {
+    "passed_0": 4994,
+    "failed_1": 3331,
+    "failure_rate": 0.4001
+  },
+  "leaked_columns_purged_count": 25,
+  "high_null_columns_dropped": [
+    "gh_num_commits_in_push",
+    "gh_num_issue_comments",
+    "gh_num_pr_comments",
+    "gh_description_complexity"
+  ],
+  "collinear_features_dropped": [
+    "gh_test_cases_per_kloc"
+  ],
+  "null_audit_active_features": {
+    "git_num_all_built_commits": 0,
+    "gh_team_size": 0,
+    "gh_num_commit_comments": 0,
+    "git_diff_src_churn": 0,
+    "git_diff_test_churn": 0,
+    "gh_diff_files_added": 0,
+    "gh_diff_files_deleted": 0,
+    "gh_diff_files_modified": 0,
+    "gh_diff_tests_added": 0,
+    "gh_diff_tests_deleted": 0,
+    "gh_diff_src_files": 0,
+    "gh_diff_doc_files": 0,
+    "gh_diff_other_files": 0,
+    "gh_num_commits_on_files_touched": 0,
+    "gh_sloc": 0,
+    "gh_test_lines_per_kloc": 0,
+    "gh_test_cases_per_kloc": 0,
+    "gh_asserts_cases_per_kloc": 0,
+    "gh_repo_age": 0,
+    "gh_repo_num_commits": 0,
+    "gh_lang": 0
+  },
+  "null_count_after": 0
+}
