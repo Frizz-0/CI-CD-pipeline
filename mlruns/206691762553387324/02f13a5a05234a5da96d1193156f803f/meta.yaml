@@ -1,0 +1,15 @@
+artifact_uri: file:X:/Ulster/Intelligence Engineering and Infrastructure/CW2/mlruns/206691762553387324/02f13a5a05234a5da96d1193156f803f/artifacts
+end_time: 1796597893265
+entry_point_name: ''
+experiment_id: '206691762553387324'
+lifecycle_stage: active
+run_id: 02f13a5a05234a5da96d1193156f803f
+run_name: Iter2_Refined_XGBoost
+run_uuid: 02f13a5a05234a5da96d1193156f803f
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796597887289
+status: 3
+tags: []
+user_id: Bharath

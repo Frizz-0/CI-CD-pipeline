@@ -1,0 +1,33 @@
+{
+  "reference_samples": 1665,
+  "production_window_samples": 500,
+  "drifted_feature_share": 0.4,
+  "retraining_pipeline_triggered": true,
+  "feature_drift_details": {
+    "git_diff_src_churn": {
+      "ks_statistic": 0.8901,
+      "p_value": 0.0,
+      "drift_detected": true
+    },
+    "git_diff_test_churn": {
+      "ks_statistic": 0.0,
+      "p_value": 1.0,
+      "drift_detected": false
+    },
+    "total_files_touched": {
+      "ks_statistic": 0.6865,
+      "p_value": 0.0,
+      "drift_detected": true
+    },
+    "gh_sloc": {
+      "ks_statistic": 0.0468,
+      "p_value": 0.354726,
+      "drift_detected": false
+    },
+    "gh_repo_num_commits": {
+      "ks_statistic": 0.0458,
+      "p_value": 0.380796,
+      "drift_detected": false
+    }
+  }
+}

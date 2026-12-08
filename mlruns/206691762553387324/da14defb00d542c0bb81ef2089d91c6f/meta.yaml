@@ -1,0 +1,15 @@
+artifact_uri: file:X:/Ulster/Intelligence Engineering and Infrastructure/CW2/mlruns/206691762553387324/da14defb00d542c0bb81ef2089d91c6f/artifacts
+end_time: 1796597887280
+entry_point_name: ''
+experiment_id: '206691762553387324'
+lifecycle_stage: active
+run_id: da14defb00d542c0bb81ef2089d91c6f
+run_name: Iter1_Baseline_LogisticRegression
+run_uuid: da14defb00d542c0bb81ef2089d91c6f
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796597883400
+status: 3
+tags: []
+user_id: Bharath

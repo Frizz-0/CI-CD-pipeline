@@ -1,0 +1,41 @@
+{
+  "iteration_1": {
+    "run_id": "da14defb00d542c0bb81ef2089d91c6f",
+    "model_type": "LogisticRegression",
+    "features_used": 24,
+    "metrics": {
+      "accuracy": 0.6204,
+      "precision": 0.581,
+      "recall": 0.1832,
+      "f1_score": 0.2785,
+      "roc_auc": 0.6415,
+      "pr_auc": 0.525,
+      "cv_f1_mean": 0.2996,
+      "cv_f1_std": 0.0258
+    }
+  },
+  "iteration_2": {
+    "run_id": "02f13a5a05234a5da96d1193156f803f",
+    "model_type": "XGBClassifier",
+    "features_used": 26,
+    "metrics": {
+      "accuracy": 0.7465,
+      "precision": 0.6728,
+      "recall": 0.7132,
+      "f1_score": 0.6924,
+      "roc_auc": 0.8254,
+      "pr_auc": 0.7836,
+      "cv_f1_mean": 0.6941,
+      "cv_f1_std": 0.0167
+    }
+  },
+  "regression_gate": {
+    "passed": true,
+    "checks": {
+      "beats_baseline_f1": true,
+      "beats_baseline_pr_auc": true,
+      "min_pr_auc_threshold": true,
+      "min_roc_auc_threshold": true
+    }
+  }
+}

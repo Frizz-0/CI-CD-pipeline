@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COM774 Predictive CI/CD Build Triage</title>
+    <style>
+        :root {
+            --navy: #00205B;
+            --navy-hover: #00338D;
+            --bg: #F4F6F9;
+            --card: #FFFFFF;
+            --text: #1A202C;
+            --muted: #4A5568;
+            --border: #CBD5E0;
+        }
+
+        body {
+            font-family: Calibri, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 28px 16px;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: auto;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 6px 24px rgba(0, 32, 91, 0.08);
+            border-top: 6px solid var(--navy);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            color: var(--navy);
+            margin: 0 0 4px 0;
+            font-size: 25px;
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: bold;
+            background: #EDF2F7;
+            color: var(--muted);
+        }
+
+        .status-online {
+            background: #E6F4EA;
+            color: #137333;
+        }
+
+        .status-offline {
+            background: #FCE8E6;
+            color: #C5221F;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .endpoint-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .endpoint-bar input {
+            flex: 1;
+            padding: 6px 10px;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+
+        .endpoint-bar a {
+            color: var(--navy);
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .presets-section {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+        }
+
+        .presets-title {
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .preset-btn {
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #FFFFFF;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--navy);
+            box-shadow: 0 2px 6px rgba(0, 32, 91, 0.08);
+        }
+
+        .preset-btn strong {
+            display: block;
+            font-size: 13.5px;
+            color: var(--navy);
+        }
+
+        .preset-btn span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .preset-low {
+            border-left: 4px solid #1E8E3E;
+        }
+
+        .preset-med {
+            border-left: 4px solid #F9AB00;
+        }
+
+        .preset-high {
+            border-left: 4px solid #D93025;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 18px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--navy);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .hint {
+            font-weight: normal;
+            color: var(--muted);
+            font-size: 11.5px;
+        }
+
+        .grid input,
+        .grid select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-family: Consolas, monospace;
+            font-size: 13.5px;
+            background: #FFFFFF;
+        }
+
+        .submit-btn {
+            margin-top: 22px;
+            width: 100%;
+            padding: 13px;
+            background: var(--navy);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            font-size: 15.5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: var(--navy-hover);
+        }
+
+        #result-card {
+            margin-top: 24px;
+            border-radius: 10px;
+            padding: 20px 22px;
+            display: none;
+            border: 1px solid transparent;
+        }
+
+        .risk-LOW {
+            background: #E6F4EA;
+            border-color: #CEEAD6;
+            color: #137333;
+        }
+
+        .risk-MEDIUM {
+            background: #FEF7E0;
+            border-color: #FEEFC3;
+            color: #B06000;
+        }
+
+        .risk-HIGH {
+            background: #FCE8E6;
+            border-color: #FAD2CF;
+            color: #C5221F;
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .badge {
+            font-size: 13px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #FFFFFF;
+        }
+
+        .badge-LOW {
+            background: #1E8E3E;
+        }
+
+        .badge-MEDIUM {
+            background: #E37400;
+        }
+
+        .badge-HIGH {
+            background: #D93025;
+        }
+
+        .prob-display {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0 6px 0;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.35s ease;
+        }
+
+        .fill-LOW {
+            background: #1E8E3E;
+        }
+
+        .fill-MEDIUM {
+            background: #E37400;
+        }
+
+        .fill-HIGH {
+            background: #D93025;
+        }
+
+        .action-text {
+            font-size: 14.5px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .meta-row {
+            font-size: 12px;
+            font-family: Consolas, monospace;
+            opacity: 0.85;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        details {
+            margin-top: 12px;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text);
+        }
+
+        summary {
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: bold;
+            color: var(--navy);
+        }
+
+        pre {
+            margin: 8px 0 0 0;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>COM774 Predictive CI/CD Build Triage</h1>
+                <div class="sub">Decoupled Frontend UI &bull; Calling FastAPI Inference Microservice</div>
+            </div>
+            <div id="api-status" class="status-pill"><span class="dot"></span> Checking API...</div>
+        </div>
+
+        <div class="endpoint-bar">
+            <strong style="color: var(--navy);">Backend API URL:</strong>
+            <input id="api-url" type="text" value="http://127.0.0.1:8000" onchange="checkHealth()">
+            <a id="docs-link" href="http://127.0.0.1:8000/docs" target="_blank">Swagger Docs &rarr;</a>
+        </div>
+
+        <div class="presets-section">
+            <div class="presets-title">Quick-Fill Test Scenarios (Click to Auto-Populate &amp; Run)</div>
+            <div class="preset-buttons">
+                <button type="button" class="preset-btn preset-low" onclick="applyPreset('low')">
+                    <strong>1. Routine Bugfix</strong>
+                    <span>Low churn + strong tests</span>
+                </button>
+                <button type="button" class="preset-btn preset-med" onclick="applyPreset('medium')">
+                    <strong>2. Feature Pull Request</strong>
+                    <span>Moderate churn, external PR</span>
+                </button>
+                <button type="button" class="preset-btn preset-high" onclick="applyPreset('high')">
+                    <strong>3. Late-Night Refactor</strong>
+                    <span>1,850 churn, 0 tests, 11 PM</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>Source Code Churn <span class="hint">(lines changed)</span></label>
+                <input id="src_churn" type="number" value="28" min="0">
+            </div>
+            <div>
+                <label>Test Code Churn <span class="hint">(test lines changed)</span></label>
+                <input id="test_churn" type="number" value="42" min="0">
+            </div>
+            <div>
+                <label>Files Modified <span class="hint">(count)</span></label>
+                <input id="files_mod" type="number" value="2" min="0">
+            </div>
+            <div>
+                <label>Commits in Build <span class="hint">(git commits)</span></label>
+                <input id="num_commits" type="number" value="1" min="1">
+            </div>
+            <div>
+                <label>Repository Language <span class="hint">(gh_lang)</span></label>
+                <select id="lang">
+                    <option value="ruby">ruby</option>
+                    <option value="java">java</option>
+                    <option value="python">python</option>
+                    <option value="javascript">javascript</option>
+                </select>
+            </div>
+            <div>
+                <label>Build Hour <span class="hint">(0–23 UTC)</span></label>
+                <input id="hour" type="number" value="11" min="0" max="23">
+            </div>
+            <div>
+                <label>Is Pull Request? <span class="hint">(gh_is_pr)</span></label>
+                <select id="is_pr">
+                    <option value="false">False (Direct Push)</option>
+                    <option value="true">True (Pull Request)</option>
+                </select>
+            </div>
+            <div>
+                <label>Core Team Author? <span class="hint">(gh_by_core_team_member)</span></label>
+                <select id="core_member">
+                    <option value="true">True (Core Maintainer)</option>
+                    <option value="false">False (External Contributor)</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="runPredict()">Evaluate Pre-Build Failure Risk</button>
+
+        <div id="result-card">
+            <div class="result-top">
+                <span id="risk-badge" class="badge">LOW RISK</span>
+                <span id="latency-tag" style="font-family: Consolas, monospace; font-size: 12px;"></span>
+            </div>
+            <div id="prob-display" class="prob-display">0.0% Failure Probability</div>
+            <div class="bar-track">
+                <div id="bar-fill" class="bar-fill" style="width: 0%;"></div>
+            </div>
+            <div id="action-text" class="action-text"></div>
+            <div class="meta-row">
+                <span id="run-id-tag"></span>
+                <span id="ratio-tag"></span>
+            </div>
+            <details>
+                <summary>Inspect Raw API JSON Response</summary>
+                <pre id="raw-json"></pre>
+            </details>
+        </div>
+    </div>
+
+    <script>
+        const PRESETS = {
+            low: { src_churn: 28, test_churn: 42, files_mod: 2, num_commits: 1, lang: 'ruby', hour: 11, is_pr: 'false', core_member: 'true' },
+            medium: { src_churn: 320, test_churn: 40, files_mod: 7, num_commits: 4, lang: 'java', hour: 16, is_pr: 'true', core_member: 'false' },
+            high: { src_churn: 1850, test_churn: 0, files_mod: 24, num_commits: 14, lang: 'ruby', hour: 23, is_pr: 'true', core_member: 'false' }
+        };
+
+        function getBaseUrl() {
+            const url = document.getElementById('api-url').value.replace(/\/+$/, '');
+            document.getElementById('docs-link').href = url + '/docs';
+            return url;
+        }
+
+        async function checkHealth() {
+            const pill = document.getElementById('api-status');
+            try {
+                const res = await fetch(getBaseUrl() + '/health');
+                if (!res.ok) throw new Error();
+                pill.className = 'status-pill status-online';
+                pill.innerHTML = '<span class="dot"></span> API Online (200 OK)';
+            } catch {
+                pill.className = 'status-pill status-offline';
+                pill.innerHTML = '<span class="dot"></span> API Offline';
+            }
+        }
+
+        function applyPreset(level) {
+            const p = PRESETS[level];
+            document.getElementById('src_churn').value = p.src_churn;
+            document.getElementById('test_churn').value = p.test_churn;
+            document.getElementById('files_mod').value = p.files_mod;
+            document.getElementById('num_commits').value = p.num_commits;
+            document.getElementById('lang').value = p.lang;
+            document.getElementById('hour').value = p.hour;
+            document.getElementById('is_pr').value = p.is_pr;
+            document.getElementById('core_member').value = p.core_member;
+            runPredict();
+        }
+
+        async function runPredict() {
+            const srcChurn = parseFloat(document.getElementById('src_churn').value) || 0;
+            const testChurn = parseFloat(document.getElementById('test_churn').value) || 0;
+
+            const payload = {
+                git_diff_src_churn: srcChurn,
+                git_diff_test_churn: testChurn,
+                gh_diff_files_modified: parseFloat(document.getElementById('files_mod').value) || 0,
+                git_num_all_built_commits: parseFloat(document.getElementById('num_commits').value) || 1,
+                gh_lang: document.getElementById('lang').value,
+                build_hour: parseInt(document.getElementById('hour').value) || 12,
+                gh_is_pr: document.getElementById('is_pr').value === 'true',
+                gh_by_core_team_member: document.getElementById('core_member').value === 'true'
+            };
+
+            try {
+                const res = await fetch(getBaseUrl() + '/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                const tier = data.risk_tier;
+                const pct = (data.failure_probability * 100).toFixed(1);
+
+                const card = document.getElementById('result-card');
+                card.className = 'risk-' + tier;
+                card.style.display = 'block';
+
+                const badge = document.getElementById('risk-badge');
+                badge.className = 'badge badge-' + tier;
+                badge.textContent = tier + ' RISK';
+
+                document.getElementById('latency-tag').textContent = 'Inference Latency: ' + data.inference_ms + ' ms';
+                document.getElementById('prob-display').textContent = pct + '% Predicted Build Failure Probability';
+
+                const fill = document.getElementById('bar-fill');
+                fill.className = 'bar-fill fill-' + tier;
+                fill.style.width = Math.min(100, Math.max(4, pct)) + '%';
+
+                const actions = {
+                    LOW: 'CI/CD Action: Proceed directly to standard full test suite execution.',
+                    MEDIUM: 'CI/CD Action: Queue on standard runner; flag PR for reviewer attention.',
+                    HIGH: 'CI/CD Action: Fast-Fail Recommended — run lightweight unit/smoke checks before full matrix.'
+                };
+                document.getElementById('action-text').textContent = actions[tier];
+                document.getElementById('run-id-tag').textContent = 'MLflow Run: ' + data.model_run_id;
+                document.getElementById('ratio-tag').textContent = 'Test/Src Ratio: ' + data.computed_test_to_src_ratio;
+                document.getElementById('raw-json').textContent = JSON.stringify(data, null, 2);
+            } catch (err) {
+                alert('Could not reach Backend API at ' + getBaseUrl() + '. Ensure FastAPI/Docker is running.');
+            }
+        }
+
+        checkHealth();
+    </script>
+</body>
+
+</html>
