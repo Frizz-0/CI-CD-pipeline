@@ -355,20 +355,24 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>COM774 Predictive CI/CD Build Triage</h1>
-                <div class="sub">Decoupled Frontend UI &bull; Calling FastAPI Inference Microservice</div>
+                <h1>COM774 - Predictive CI/CD Build Triage</h1>
+                <div class="sub"> Calling FastAPI Inference Microservice</div>
             </div>
             <div id="api-status" class="status-pill"><span class="dot"></span> Checking API...</div>
         </div>
 
         <div class="endpoint-bar">
             <strong style="color: var(--navy);">Backend API URL:</strong>
-            <input id="api-url" type="text" value="http://127.0.0.1:8000" onchange="checkHealth()">
-            <a id="docs-link" href="http://127.0.0.1:8000/docs" target="_blank">Swagger Docs &rarr;</a>
+            <input id="api-url" type="text"
+                value="https://bmc774-cicd-api.nicewater-b8bae614.switzerlandnorth.azurecontainerapps.io"
+                onchange="checkHealth()">
+            <a id="docs-link"
+                href="https://bmc774-cicd-api.nicewater-b8bae614.switzerlandnorth.azurecontainerapps.io/docs"
+                target="_blank">Swagger Docs &rarr;</a>
         </div>
 
         <div class="presets-section">
-            <div class="presets-title">Quick-Fill Test Scenarios (Click to Auto-Populate &amp; Run)</div>
+            <div class="presets-title">Quick-Fill Test Scenarios (Click to Auto-Fill &amp; Run)</div>
             <div class="preset-buttons">
                 <button type="button" class="preset-btn preset-low" onclick="applyPreset('low')">
                     <strong>1. Routine Bugfix</strong>
